@@ -42,7 +42,7 @@ final class MetsGameTheme: ObservableObject {
     @Published private(set) var isMetsGameToday = false
 
     var accent: Color {
-        isMetsGameToday ? Self.metsInk : Color("AccentColor")
+        isMetsGameToday ? .primary : Color("AccentColor")
     }
 
     var action: Color {
@@ -54,7 +54,7 @@ final class MetsGameTheme: ObservableObject {
     }
 
     var metric: Color {
-        isMetsGameToday ? Self.metsInk : .red
+        isMetsGameToday ? .primary : .red
     }
 
     var buttonText: Color {

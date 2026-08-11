@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct GamedayStripeBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let blue: Color
     let orange: Color
 
@@ -9,7 +11,7 @@ struct GamedayStripeBackground: View {
             let wideBandWidth = max(120.0, proxy.size.width * 0.32)
 
             ZStack {
-                Color.white
+                colorScheme == .dark ? Color.black : Color.white
 
                 HStack(spacing: 0) {
                     Rectangle()
@@ -25,7 +27,8 @@ struct GamedayStripeBackground: View {
                 .position(x: proxy.size.width * 0.66, y: proxy.size.height / 2)
 
                 // Preserve the color treatment while keeping native text legible.
-                Color.white.opacity(0.56)
+                (colorScheme == .dark ? Color.black : Color.white)
+                    .opacity(colorScheme == .dark ? 0.5 : 0.56)
             }
             .clipped()
         }
