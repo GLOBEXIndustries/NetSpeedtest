@@ -1,0 +1,419 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA1000101 /* ScorpioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000101 /* ScorpioApp.swift */; };
+		AA1000102 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000102 /* AppDelegate.swift */; };
+		AA1000103 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000103 /* ContentView.swift */; };
+		AA1000104 /* FlamethrowerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000104 /* FlamethrowerManager.swift */; };
+		AA1000105 /* ShortcutCommandStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000105 /* ShortcutCommandStore.swift */; };
+		AA1000106 /* ThroughputEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000106 /* ThroughputEstimator.swift */; };
+		AA1000107 /* ThroughputFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000107 /* ThroughputFormatting.swift */; };
+		AA1000108 /* SettingsView2.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000108 /* SettingsView2.swift */; };
+		AA1000109 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000109 /* ViewController.swift */; };
+		AA1000110 /* ThroughputViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000110 /* ThroughputViewModel.swift */; };
+		AA1000111 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA2000111 /* LaunchScreen.storyboard */; };
+		AA1000112 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA2000112 /* Assets.xcassets */; };
+		AA1000116 /* NetSpeedtestAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000116 /* NetSpeedtestAppIntents.swift */; };
+		AA1000117 /* MeasurementSuite.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000117 /* MeasurementSuite.swift */; };
+		AA1000118 /* MeasurementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000118 /* MeasurementViews.swift */; };
+		AA1000119 /* GamedayStripeBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000119 /* GamedayStripeBackground.swift */; };
+		AB1000201 /* ScorpioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000101 /* ScorpioApp.swift */; };
+		AB1000202 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000102 /* AppDelegate.swift */; };
+		AB1000203 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000103 /* ContentView.swift */; };
+		AB1000204 /* FlamethrowerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000104 /* FlamethrowerManager.swift */; };
+		AB1000205 /* ShortcutCommandStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000105 /* ShortcutCommandStore.swift */; };
+		AB1000206 /* ThroughputEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000106 /* ThroughputEstimator.swift */; };
+		AB1000207 /* ThroughputFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000107 /* ThroughputFormatting.swift */; };
+		AB1000208 /* SettingsView2.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000108 /* SettingsView2.swift */; };
+		AB1000209 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000109 /* ViewController.swift */; };
+		AB1000210 /* ThroughputViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000110 /* ThroughputViewModel.swift */; };
+		AB1000211 /* NetSpeedtestAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000116 /* NetSpeedtestAppIntents.swift */; };
+		AB1000213 /* MeasurementSuite.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000117 /* MeasurementSuite.swift */; };
+		AB1000214 /* MeasurementViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000118 /* MeasurementViews.swift */; };
+		AB1000215 /* GamedayStripeBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2000119 /* GamedayStripeBackground.swift */; };
+		AB1000212 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA2000112 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		70826F932F70CC730024DA33 /* Net Speedtest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Net Speedtest.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA2000101 /* ScorpioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScorpioApp.swift; sourceTree = "<group>"; };
+		AA2000102 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AA2000103 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AA2000104 /* FlamethrowerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlamethrowerManager.swift; sourceTree = "<group>"; };
+		AA2000105 /* ShortcutCommandStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutCommandStore.swift; sourceTree = "<group>"; };
+		AA2000106 /* ThroughputEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThroughputEstimator.swift; sourceTree = "<group>"; };
+		AA2000107 /* ThroughputFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThroughputFormatting.swift; sourceTree = "<group>"; };
+		AA2000108 /* SettingsView2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView2.swift; sourceTree = "<group>"; };
+		AA2000109 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		AA2000110 /* ThroughputViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThroughputViewModel.swift; sourceTree = "<group>"; };
+		AA2000111 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		AA2000112 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA2000113 /* Net Speedtest.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Net Speedtest.entitlements"; sourceTree = "<group>"; };
+		AA2000114 /* Scorpio's Flamethrower.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Scorpio's Flamethrower.entitlements"; sourceTree = "<group>"; };
+		AA2000115 /* Scorpio's FlamethrowerRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Scorpio's FlamethrowerRelease.entitlements"; sourceTree = "<group>"; };
+		AA2000116 /* NetSpeedtestAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetSpeedtestAppIntents.swift; sourceTree = "<group>"; };
+		AA2000117 /* MeasurementSuite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasurementSuite.swift; sourceTree = "<group>"; };
+		AA2000118 /* MeasurementViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasurementViews.swift; sourceTree = "<group>"; };
+		AA2000119 /* GamedayStripeBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamedayStripeBackground.swift; sourceTree = "<group>"; };
+		AB2000201 /* Net Speedtest macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "Net Speedtest macOS.app"; path = "Extended Network Speedtest.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB2000202 /* Net-Speedtest-macOS-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Net-Speedtest-macOS-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		AA3000000 /* Net Speedtest */ = {
+			isa = PBXGroup;
+			children = (
+				AA2000101 /* ScorpioApp.swift */,
+				AA2000102 /* AppDelegate.swift */,
+				AA2000103 /* ContentView.swift */,
+				AA2000104 /* FlamethrowerManager.swift */,
+				AA2000105 /* ShortcutCommandStore.swift */,
+				AA2000106 /* ThroughputEstimator.swift */,
+				AA2000107 /* ThroughputFormatting.swift */,
+				AA2000108 /* SettingsView2.swift */,
+				AA2000109 /* ViewController.swift */,
+				AA2000110 /* ThroughputViewModel.swift */,
+				AA2000111 /* LaunchScreen.storyboard */,
+				AA2000112 /* Assets.xcassets */,
+				AA2000113 /* Net Speedtest.entitlements */,
+				AA2000114 /* Scorpio's Flamethrower.entitlements */,
+				AA2000115 /* Scorpio's FlamethrowerRelease.entitlements */,
+				AA2000116 /* NetSpeedtestAppIntents.swift */,
+				AA2000117 /* MeasurementSuite.swift */,
+				AA2000118 /* MeasurementViews.swift */,
+				AA2000119 /* GamedayStripeBackground.swift */,
+			);
+			path = "Net Speedtest";
+			sourceTree = "<group>";
+		};
+		AA3000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				70826F932F70CC730024DA33 /* Net Speedtest.app */,
+				AB2000201 /* Net Speedtest macOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA3000002 = {
+			isa = PBXGroup;
+			children = (
+				AA3000000 /* Net Speedtest */,
+				AB2000202 /* Net-Speedtest-macOS-Info.plist */,
+				AA3000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		70826F922F70CC730024DA33 /* Net Speedtest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70826F9E2F70CC750024DA33 /* Build configuration list for PBXNativeTarget "Net Speedtest" */;
+			buildPhases = (
+				70826F8F2F70CC730024DA33 /* Sources */,
+				70826F912F70CC730024DA33 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Net Speedtest";
+			productName = "Net Speedtest";
+			productReference = 70826F932F70CC730024DA33 /* Net Speedtest.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AB3000201 /* Net Speedtest macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB3000206 /* Build configuration list for PBXNativeTarget "Net Speedtest macOS" */;
+			buildPhases = (
+				AB3000202 /* Sources */,
+				AB3000203 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Net Speedtest macOS";
+			productName = "Net Speedtest macOS";
+			productReference = AB2000201 /* Net Speedtest macOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		70826F8B2F70CC730024DA33 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2630;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = 70826F8E2F70CC730024DA33 /* Build configuration list for PBXProject "Net Speedtest" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA3000002;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA3000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70826F922F70CC730024DA33 /* Net Speedtest */,
+				AB3000201 /* Net Speedtest macOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		70826F912F70CC730024DA33 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA1000111 /* LaunchScreen.storyboard in Resources */,
+				AA1000112 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB3000203 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB1000212 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		70826F8F2F70CC730024DA33 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA1000101 /* ScorpioApp.swift in Sources */,
+				AA1000102 /* AppDelegate.swift in Sources */,
+				AA1000103 /* ContentView.swift in Sources */,
+				AA1000104 /* FlamethrowerManager.swift in Sources */,
+				AA1000105 /* ShortcutCommandStore.swift in Sources */,
+				AA1000106 /* ThroughputEstimator.swift in Sources */,
+				AA1000107 /* ThroughputFormatting.swift in Sources */,
+				AA1000108 /* SettingsView2.swift in Sources */,
+				AA1000109 /* ViewController.swift in Sources */,
+				AA1000110 /* ThroughputViewModel.swift in Sources */,
+				AA1000116 /* NetSpeedtestAppIntents.swift in Sources */,
+				AA1000117 /* MeasurementSuite.swift in Sources */,
+				AA1000118 /* MeasurementViews.swift in Sources */,
+				AA1000119 /* GamedayStripeBackground.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB3000202 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB1000201 /* ScorpioApp.swift in Sources */,
+				AB1000202 /* AppDelegate.swift in Sources */,
+				AB1000203 /* ContentView.swift in Sources */,
+				AB1000204 /* FlamethrowerManager.swift in Sources */,
+				AB1000205 /* ShortcutCommandStore.swift in Sources */,
+				AB1000206 /* ThroughputEstimator.swift in Sources */,
+				AB1000207 /* ThroughputFormatting.swift in Sources */,
+				AB1000208 /* SettingsView2.swift in Sources */,
+				AB1000209 /* ViewController.swift in Sources */,
+				AB1000210 /* ThroughputViewModel.swift in Sources */,
+				AB1000211 /* NetSpeedtestAppIntents.swift in Sources */,
+				AB1000213 /* MeasurementSuite.swift in Sources */,
+				AB1000214 /* MeasurementViews.swift in Sources */,
+				AB1000215 /* GamedayStripeBackground.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		70826F9C2F70CC750024DA33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		70826F9D2F70CC750024DA33 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = com.globexindustries.downloder.NetTest696;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
+		70826F9F2F70CC750024DA33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Net Speedtest/Net Speedtest.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 21;
+				DEVELOPMENT_TEAM = S3ZU53XTFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Net-Speedtest-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Extended Network Speedtest";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.globexindustries.downloder.NetTest696.SpicyMode;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		70826FA02F70CC750024DA33 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "Net Speedtest/Net Speedtest.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 21;
+				DEVELOPMENT_TEAM = S3ZU53XTFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Net-Speedtest-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Extended Network Speedtest";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.globexindustries.downloder.NetTest696;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		AB3000204 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S3ZU53XTFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Net-Speedtest-macOS-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Extended Network Speedtest";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.3.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.globexindustries.downloder.NetTest696.mac;
+				PRODUCT_NAME = "Extended Network Speedtest";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AB3000205 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S3ZU53XTFK;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Net-Speedtest-macOS-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Extended Network Speedtest";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.3.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.globexindustries.downloder.NetTest696.mac;
+				PRODUCT_NAME = "Extended Network Speedtest";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70826F8E2F70CC730024DA33 /* Build configuration list for PBXProject "Net Speedtest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70826F9C2F70CC750024DA33 /* Debug */,
+				70826F9D2F70CC750024DA33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70826F9E2F70CC750024DA33 /* Build configuration list for PBXNativeTarget "Net Speedtest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70826F9F2F70CC750024DA33 /* Debug */,
+				70826FA02F70CC750024DA33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB3000206 /* Build configuration list for PBXNativeTarget "Net Speedtest macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB3000204 /* Debug */,
+				AB3000205 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 70826F8B2F70CC730024DA33 /* Project object */;
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+	<key>com.apple.developer.networking.multipath</key>
+	<true/>
+	<key>com.apple.developer.networking.slicing.appcategory</key>
+	<array>
+		<string>missionCritical-9500</string>
+	</array>
+	<key>com.apple.developer.networking.slicing.trafficcategory</key>
+	<array>
+		<string>responsivedata-6</string>
+		<string>defaultslice-1</string>
+		<string>background-3</string>
+	</array>
+	<key>com.apple.developer.sustained-execution</key>
+	<true/>
+</dict>
+</plist>

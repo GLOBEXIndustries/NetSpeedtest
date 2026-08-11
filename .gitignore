@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Xcode user-specific state
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Build products and caches
+DerivedData/
+DerivedData*/
+.build/
+.build-*/
+BuildArtifacts/
+Release/
+*.xcarchive/
+*.dSYM/
+*.xcresult/
+
+# Exported and signing artifacts
+*.ipa
+*.mobileprovision
+*.p8
+*.p12
