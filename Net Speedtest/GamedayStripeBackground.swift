@@ -23,6 +23,9 @@ struct GamedayStripeBackground: View {
                 .frame(height: max(proxy.size.height * 1.65, 1_200))
                 .rotationEffect(.degrees(20))
                 .position(x: proxy.size.width * 0.66, y: proxy.size.height / 2)
+
+                // Preserve the color treatment while keeping native text legible.
+                Color.white.opacity(0.56)
             }
             .clipped()
         }
@@ -38,7 +41,7 @@ private struct GamedayStripeBackgroundModifier: ViewModifier {
             content
                 .scrollContentBackground(.hidden)
                 .background {
-                    GamedayStripeBackground(blue: theme.accent, orange: theme.action)
+                    GamedayStripeBackground(blue: theme.gamedayBlue, orange: theme.gamedayOrange)
                         .ignoresSafeArea()
                 }
         } else {

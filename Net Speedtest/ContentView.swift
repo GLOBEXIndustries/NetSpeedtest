@@ -223,7 +223,7 @@ struct ContentView: View {
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
                                 .background(manager.isRunning ? theme.stopAction : theme.action)
-                                .foregroundColor(.white)
+                                .foregroundColor(theme.buttonText)
                                 .cornerRadius(12)
                         }
                         .buttonStyle(.plain)
