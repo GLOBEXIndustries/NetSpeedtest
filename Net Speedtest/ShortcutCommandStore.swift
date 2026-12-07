@@ -17,37 +17,7 @@ struct ShortcutSettingsPatch: Codable {
         useBackgroundDownloader != nil
     }
 
-    func strippingImplicitShortcutDefaults() -> ShortcutSettingsPatch {
-        var normalized = self
 
-        // Shortcuts can hydrate omitted optional parameters with the action's
-        // baseline defaults, which would otherwise overwrite the user's saved settings.
-        if normalized.batteryProtectionEnabled == true {
-            normalized.batteryProtectionEnabled = nil
-        }
-
-        if normalized.parallelDownloads == 4 {
-            normalized.parallelDownloads = nil
-        }
-
-        if normalized.multipathServiceRawValue == "handover" {
-            normalized.multipathServiceRawValue = nil
-        }
-
-        if normalized.allowsConstrained == true {
-            normalized.allowsConstrained = nil
-        }
-
-        if normalized.allowsExpensive == false {
-            normalized.allowsExpensive = nil
-        }
-
-        if normalized.useBackgroundDownloader == false {
-            normalized.useBackgroundDownloader = nil
-        }
-
-        return normalized
-    }
 }
 
 struct ShortcutPendingCommand: Codable, Identifiable {
@@ -79,6 +49,8 @@ struct ShortcutStatusSnapshot: Codable {
     var allowsConstrained: Bool
     var allowsExpensive: Bool
     var useBackgroundDownloader: Bool
+    var recordedAt: Date?
+    var isStale = false
 
     private enum CodingKeys: String, CodingKey {
         case isRunning
@@ -94,6 +66,7 @@ struct ShortcutStatusSnapshot: Codable {
         case allowsConstrained
         case allowsExpensive
         case useBackgroundDownloader
+        case recordedAt
     }
 
     init(
@@ -124,6 +97,7 @@ struct ShortcutStatusSnapshot: Codable {
         self.allowsConstrained = allowsConstrained
         self.allowsExpensive = allowsExpensive
         self.useBackgroundDownloader = useBackgroundDownloader
+        recordedAt = Date()
     }
 
     init(from decoder: Decoder) throws {
@@ -141,9 +115,11 @@ struct ShortcutStatusSnapshot: Codable {
         allowsConstrained = try values.decode(Bool.self, forKey: .allowsConstrained)
         allowsExpensive = try values.decode(Bool.self, forKey: .allowsExpensive)
         useBackgroundDownloader = try values.decode(Bool.self, forKey: .useBackgroundDownloader)
+        recordedAt = try values.decodeIfPresent(Date.self, forKey: .recordedAt)
     }
 
     var summaryText: String {
+        if isStale { return "The last test status is out of date. Open Net Speedtest for its current status." }
         let mode = useBackgroundDownloader ? "background" : "foreground"
         let runState = isRunning ? "Running" : "Stopped"
         let urlText = currentURLString ?? "No URL configured"
@@ -165,12 +141,20 @@ enum ShortcutCommandStore {
         var durationMinutes: Int
     }
 
+    private static let commandLock = NSLock()
+    private static let statusLock = NSLock()
+    private static let statusClock = ContinuousClock()
+    private static let statusLifetime: TimeInterval = 30
+    private static var liveStatus: (snapshot: ShortcutStatusSnapshot, observedAt: ContinuousClock.Instant)?
+    private static var lastStoredStatusAt: ContinuousClock.Instant?
     private static let pendingCommandsKey = "shortcutPendingCommands"
     private static let statusSnapshotKey = "shortcutStatusSnapshot"
     private static let encoder = JSONEncoder()
     private static let decoder = JSONDecoder()
 
     static func enqueue(_ command: ShortcutPendingCommand) throws {
+        commandLock.lock()
+        defer { commandLock.unlock() }
         var commands = loadPendingCommands()
         commands.append(command)
         let data = try encoder.encode(commands)
@@ -178,20 +162,38 @@ enum ShortcutCommandStore {
     }
 
     static func takePendingCommands() -> [ShortcutPendingCommand] {
+        commandLock.lock()
+        defer { commandLock.unlock() }
         let commands = loadPendingCommands()
         guard !commands.isEmpty else { return [] }
         UserDefaults.standard.removeObject(forKey: pendingCommandsKey)
         return commands
     }
 
-    static func saveStatusSnapshot(_ snapshot: ShortcutStatusSnapshot) {
-        guard let data = try? encoder.encode(snapshot) else { return }
+    static func saveStatusSnapshot(_ snapshot: ShortcutStatusSnapshot, force: Bool = true) {
+        statusLock.lock()
+        defer { statusLock.unlock() }
+        let instant = statusClock.now
+        liveStatus = (snapshot, instant)
+        if !force, let lastStoredStatusAt, lastStoredStatusAt.duration(to: instant) < .seconds(5) { return }
+        guard let data = try? JSONEncoder().encode(snapshot) else { return }
         UserDefaults.standard.set(data, forKey: statusSnapshotKey)
+        lastStoredStatusAt = instant
     }
 
     static func loadStatusSnapshot() -> ShortcutStatusSnapshot? {
+        statusLock.lock()
+        defer { statusLock.unlock() }
+        if let liveStatus {
+            var snapshot = liveStatus.snapshot
+            snapshot.isStale = snapshot.isRunning && liveStatus.observedAt.duration(to: statusClock.now) >= .seconds(statusLifetime)
+            return snapshot
+        }
         guard let data = UserDefaults.standard.data(forKey: statusSnapshotKey) else { return nil }
-        return try? decoder.decode(ShortcutStatusSnapshot.self, from: data)
+        guard var snapshot = try? JSONDecoder().decode(ShortcutStatusSnapshot.self, from: data) else { return nil }
+        let age = snapshot.recordedAt.map { Date().timeIntervalSince($0) }
+        snapshot.isStale = snapshot.isRunning && !(age.map { (0..<statusLifetime).contains($0) } ?? false)
+        return snapshot
     }
 
     static func loadPreferredStartConfiguration() -> PreferredStartConfiguration {

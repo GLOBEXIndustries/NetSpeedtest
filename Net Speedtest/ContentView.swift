@@ -16,12 +16,15 @@ struct ContentView: View {
     @AppStorage(ShortcutCommandStore.preferredSourceURLKey) private var configuredSourceURL: String = ""
     @AppStorage(ShortcutCommandStore.preferredDurationMinutesKey) private var selectedDuration: Int = ShortcutCommandStore.defaultDurationMinutes
     @ObservedObject private var manager = FlamethrowerManager.shared
+    @ObservedObject private var resultStore = MeasurementSessionStore.shared
     @StateObject private var throughputViewModel = ThroughputViewModel()
-    @EnvironmentObject private var theme: MetsGameTheme
+    @EnvironmentObject private var theme: AppTheme
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var urlInput: String = ""
     @State private var urlHistory: [String] = ShortcutCommandStore.loadURLHistory()
     @State private var showInvalidURLAlert = false
+    @State private var navigationPath = NavigationPath()
 
     let durations = [1, 2, 5, 10, 15, 30, 45, 60, 120, 525600000]
 
@@ -34,11 +37,12 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             Form {
+                HistorySaveErrorView()
                 Section(header:
                             HStack {
-                        Text(manager.isRunning ? "TEST RUNNING" : "CONFIGURATION")
+                        Text(manager.isRunning ? "TEST RUNNING" : "TEST SETUP")
 
                         Spacer()
 
@@ -51,17 +55,26 @@ struct ContentView: View {
                         }
                     }
                     ) {
+                        if FlamethrowerManager.uploadTestsEnabled {
+                            if dynamicTypeSize.isAccessibilitySize {
+                                testDirectionPicker
+                                    .pickerStyle(.menu)
+                            } else {
+                                testDirectionPicker
+                                    .pickerStyle(.segmented)
+                            }
+                        }
                         HStack {
                             Image(systemName: "globe")
                                 .foregroundColor(showsInsecureWarning ? .red : theme.accent)
 
                             #if os(iOS)
-                            TextField("Source Data URL", text: $urlInput)
+                            TextField(manager.testDirection == .upload ? "HTTP PUT Endpoint URL" : "Source Data URL", text: $urlInput)
                                 .keyboardType(.URL)
                                 .textInputAutocapitalization(.never)
                                 .disableAutocorrection(true)
                             #else
-                            TextField("Source Data URL", text: $urlInput)
+                            TextField(manager.testDirection == .upload ? "HTTP PUT Endpoint URL" : "Source Data URL", text: $urlInput)
                             #endif
                         }
 
@@ -78,20 +91,173 @@ struct ContentView: View {
                                 }
                             }
                         } label: {
-                            HStack {
-                                Text("Test Time")
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Text(durationTitle(for: selectedDuration))
-                                    .foregroundStyle(theme.accent)
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(theme.accent)
+                            AdaptiveMetricRow("Test Time") {
+                                HStack(spacing: 6) {
+                                    Text(durationTitle(for: selectedDuration))
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(.footnote.weight(.semibold))
+                                }
+                                .foregroundStyle(theme.accent)
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                    }
+                    .disabled(manager.isRunning || manager.isStarting)
+                    .opacity(manager.isRunning ? 0.6 : 1.0)
+
+                    Section(header: Text("Metrics")) {
+                        AdaptiveMetricRow(manager.testDirection == .upload ? "Confirmed Upload" : "Download") {
+                            Text(throughputViewModel.downloadText)
+                                .foregroundColor(theme.accent).bold().monospacedDigit()
+                        }
+                        AdaptiveMetricRow("Peak Throughput") {
+                            Text(throughputViewModel.peakDownloadText)
+                                .foregroundColor(theme.accent).bold().monospacedDigit()
+                        }
+                        if throughputViewModel.isWarmingUp {
+                            AdaptiveMetricRow("Status") {
+                                Text("Measuring...")
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
+                        }
+                        AdaptiveMetricRow(manager.testDirection == .upload ? "Confirmed Data Uploaded" : "Total Data Transferred") {
+                            Text(throughputViewModel.totalTransferredText)
+                                .foregroundColor(theme.metric).bold().monospacedDigit()
+                        }
+                        AdaptiveMetricRow("Time Remaining") {
+                            Text(throughputViewModel.timeRemainingText)
+                                .monospacedDigit().bold()
+                        }
+                    }
+
+                    if let error = manager.uploadErrorMessage {
+                        Section {
+                            Text(error).foregroundStyle(.red)
+                        }
+                    }
+
+                    if manager.isRunning {
+                        Section("Network Quality") {
+                            AdaptiveMetricRow("Endpoint RTT") {
+                                Text(qualityMillisecondsText(throughputViewModel.quality.latestRTTMilliseconds))
+                                    .monospacedDigit()
+                            }
+                            AdaptiveMetricRow("Jitter") {
+                                Text(qualityMillisecondsText(throughputViewModel.quality.jitterMilliseconds))
+                                    .monospacedDigit()
+                            }
+                            AdaptiveMetricRow("Estimated Probe Loss") {
+                                Text(qualityPercentText(throughputViewModel.quality.probeFailureRate))
+                                    .monospacedDigit()
                             }
                         }
                     }
-                    .disabled(manager.isRunning)
-                    .opacity(manager.isRunning ? 0.6 : 1.0)
+
+                    if manager.testDirection == .upload {
+                        Section {
+                            Text("Upload speed reflects recently confirmed requests and may lag network changes. Overdue requests lower the rate; unfinished requests do not count toward uploaded data.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Section(header: Text("30 Second Throughput")) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Chart {
+                                ForEach(throughputViewModel.graphPoints) { point in
+                                    AreaMark(
+                                        x: .value("Time", point.timestamp),
+                                        y: .value("Throughput", point.bitsPerSecond),
+                                        series: .value("Segment", point.segment),
+                                        stacking: .unstacked
+                                    )
+                                    .interpolationMethod(.linear)
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [
+                                                theme.accent.opacity(0.35),
+                                                theme.accent.opacity(0.05),
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+
+                                    LineMark(
+                                        x: .value("Time", point.timestamp),
+                                        y: .value("Throughput", point.bitsPerSecond),
+                                        series: .value("Segment", point.segment)
+                                    )
+                                    .interpolationMethod(.linear)
+                                    .foregroundStyle(theme.accent)
+                                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                                }
+                            }
+                            .chartXAxis {
+                                AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                                        .foregroundStyle(.secondary.opacity(0.2))
+                                    AxisTick(stroke: StrokeStyle(lineWidth: 0.5))
+                                        .foregroundStyle(.secondary.opacity(0.35))
+                                    AxisValueLabel {
+                                        if let date = value.as(Date.self) {
+                                            Text(relativeChartLabel(for: date))
+                                        }
+                                    }
+                                }
+                            }
+                            .chartYAxis {
+                                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                                        .foregroundStyle(.secondary.opacity(0.2))
+                                    AxisValueLabel {
+                                        if let bps = value.as(Double.self) {
+                                            Text(ThroughputFormatting.compactBitsPerSecondText(bps))
+                                        }
+                                    }
+                                }
+                            }
+                            .frame(height: 160)
+
+                            AdaptiveMetricRow("Window") {
+                                Text("Last 30 seconds")
+                                    .monospacedDigit()
+                            }
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    Section {
+                        HStack {
+                            Spacer()
+                            Image("globex")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 100)
+                                .opacity(0.8)
+                            Spacer()
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+
+                    if !manager.isRunning && !urlInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && normalizedURL == nil {
+                        Section {
+                            Text("Enter a valid `http://` or `https://` URL, or just a hostname and path.")
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                        }
+                    }
+
+                    if let latestResult = resultStore.sessions.first {
+                        Section("Latest Test") {
+                            NavigationLink {
+                                StoredMeasurementSessionDetailView(session: latestResult)
+                            } label: {
+                                Label("View and Share Result", systemImage: "square.and.arrow.up")
+                            }
+                        }
+                    }
 
                     Section("Test Setup") {
                         NavigationLink("Test Profiles") {
@@ -100,13 +266,12 @@ struct ContentView: View {
                                 manager.apply(profile)
                             }
                         }
+                        .disabled(manager.isRunning || manager.isStarting)
 
                         NavigationLink("Endpoint Inspector") {
-                            EndpointInspectorView(url: normalizedURL)
+                            EndpointInspectorView(url: manager.activeTestURL ?? normalizedURL)
                         }
                     }
-                    .disabled(manager.isRunning)
-                    .opacity(manager.isRunning ? 0.6 : 1.0)
 
                     if !urlHistory.isEmpty {
                         Section {
@@ -140,182 +305,8 @@ struct ContentView: View {
                         } footer: {
                             Text("Tap a saved URL to reuse it. Swipe to delete individual entries.")
                         }
-                        .disabled(manager.isRunning)
+                        .disabled(manager.isRunning || manager.isStarting)
                         .opacity(manager.isRunning ? 0.6 : 1.0)
-                    }
-
-                    Section(header: Text("Metrics")) {
-                        HStack {
-                            Text("Download")
-                            Spacer()
-                            Text(throughputViewModel.downloadText)
-                                .foregroundColor(theme.accent).bold().monospacedDigit()
-                        }
-                        HStack {
-                            Text("Peak Throughput")
-                            Spacer()
-                            Text(throughputViewModel.peakDownloadText)
-                                .foregroundColor(theme.accent).bold().monospacedDigit()
-                        }
-                        if throughputViewModel.isWarmingUp {
-                            HStack {
-                                Text("Status")
-                                Spacer()
-                                Text("Measuring...")
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                        }
-                        HStack {
-                            Text("Total Data Transferred")
-                            Spacer()
-                            Text(throughputViewModel.totalTransferredText)
-                                .foregroundColor(theme.metric).bold().monospacedDigit()
-                        }
-                        HStack {
-                            Text("Time Remaining")
-                            Spacer()
-                            Text(throughputViewModel.timeRemainingText)
-                                .monospacedDigit().bold()
-                        }
-                    }
-
-                    if manager.isRunning {
-                        Section("Network Quality") {
-                            HStack {
-                                Text("Endpoint RTT")
-                                Spacer()
-                                Text(qualityMillisecondsText(throughputViewModel.quality.latestRTTMilliseconds))
-                                    .monospacedDigit()
-                            }
-                            HStack {
-                                Text("Jitter")
-                                Spacer()
-                                Text(qualityMillisecondsText(throughputViewModel.quality.jitterMilliseconds))
-                                    .monospacedDigit()
-                            }
-                            HStack {
-                                Text("Estimated Probe Loss")
-                                Spacer()
-                                Text(qualityPercentText(throughputViewModel.quality.probeFailureRate))
-                                    .monospacedDigit()
-                            }
-                        }
-                    }
-
-                    Section {
-                        Button(action: {
-                            if manager.isRunning {
-                                manager.extinguish()
-                            } else if let url = normalizedURL {
-                                #if canImport(UIKit)
-                                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                                #endif
-                                configuredSourceURL = url.absoluteString
-                                manager.ignite(url: url, durationMinutes: selectedDuration)
-                                reloadURLHistory()
-                            } else {
-                                showInvalidURLAlert = true
-                            }
-                        }) {
-                            Text(manager.isRunning ? "STOP" : "START")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                                .background(manager.isRunning ? theme.stopAction : theme.action)
-                                .foregroundColor(theme.buttonText)
-                                .cornerRadius(12)
-                        }
-                        .buttonStyle(.plain)
-                        .listRowBackground(Color.clear)
-                    }
-
-                    Section(header: Text("30 Second Throughput")) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Chart {
-                                ForEach(throughputViewModel.graphPoints) { point in
-                                    AreaMark(
-                                        x: .value("Time", point.timestamp),
-                                        y: .value("Throughput", point.bitsPerSecond)
-                                    )
-                                    .interpolationMethod(.catmullRom)
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [
-                                                theme.accent.opacity(0.35),
-                                                theme.accent.opacity(0.05),
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-
-                                    LineMark(
-                                        x: .value("Time", point.timestamp),
-                                        y: .value("Throughput", point.bitsPerSecond)
-                                    )
-                                    .interpolationMethod(.catmullRom)
-                                    .foregroundStyle(theme.accent)
-                                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                                }
-                            }
-                            .chartXAxis {
-                                AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                                        .foregroundStyle(.secondary.opacity(0.2))
-                                    AxisTick(stroke: StrokeStyle(lineWidth: 0.5))
-                                        .foregroundStyle(.secondary.opacity(0.35))
-                                    AxisValueLabel {
-                                        if let date = value.as(Date.self) {
-                                            Text(relativeChartLabel(for: date))
-                                        }
-                                    }
-                                }
-                            }
-                            .chartYAxis {
-                                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                                        .foregroundStyle(.secondary.opacity(0.2))
-                                    AxisValueLabel {
-                                        if let bps = value.as(Double.self) {
-                                            Text(ThroughputFormatting.compactBitsPerSecondText(bps))
-                                        }
-                                    }
-                                }
-                            }
-                            .frame(height: 160)
-
-                            HStack {
-                                Text("Window")
-                                    .foregroundStyle(.secondary)
-                                Spacer()
-                                Text("Last 30 seconds")
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
-                            }
-                            .font(.footnote)
-                        }
-                    }
-
-                    Section {
-                        HStack {
-                            Spacer()
-                            Image("globex")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(height: 100)
-                                .opacity(0.8)
-                            Spacer()
-                        }
-                    }
-                    .listRowBackground(Color.clear)
-
-                    if !manager.isRunning && !urlInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && normalizedURL == nil {
-                        Section {
-                            Text("Enter a valid `http://` or `https://` URL, or just a hostname and path.")
-                                .font(.footnote)
-                                .foregroundStyle(.red)
-                        }
                     }
                 }
                 .navigationTitle("Extended Network Speedtest")
@@ -323,12 +314,9 @@ struct ContentView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
-                        VStack(spacing: 0) {
-                            Text("Extended Network Speedtest")
-                                .font(.system(size: 16, weight: .bold, design: .monospaced))
-                            Text("Net Speedtest")
-                                .font(.system(size: 8))
-                                .foregroundColor(theme.accent)
+                        ViewThatFits(in: .horizontal) {
+                            navigationBrand(title: "Extended Network Speedtest")
+                            navigationBrand(title: "Net Speedtest")
                         }
                     }
 
@@ -338,12 +326,15 @@ struct ContentView: View {
                                 Image(systemName: "clock.arrow.circlepath")
                                     .foregroundColor(theme.accent)
                             }
+                            .accessibilityLabel("Test History")
                             NavigationLink(destination: SettingsView2()) {
                                 Image(systemName: "gearshape.fill")
                                     .foregroundColor(theme.accent)
                             }
+                            .accessibilityLabel("Settings")
                         }
                     }
+
                 }
                 #else
                 .toolbar {
@@ -368,6 +359,7 @@ struct ContentView: View {
                 }
                 .onAppear {
                     manager.setupHardwareMonitoring()
+                    resultStore.reload()
                     reloadURLHistory()
                     if urlInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         urlInput = configuredSourceURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -390,12 +382,86 @@ struct ContentView: View {
                         reloadURLHistory()
                     }
                 }
-                .gamedayStripeBackground()
+                .readableFormLayout()
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    primaryTestButton
+                        .frame(maxWidth: 760)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(.bar)
+                }
+        }
+        .onOpenURL { url in
+            guard url.scheme == "netspeedtest", url.host == "test" else { return }
+            navigationPath = NavigationPath()
         }
     }
 
+    private var testDirectionPicker: some View {
+        Picker("Test Direction", selection: $manager.testDirection) {
+            ForEach(FlamethrowerManager.TestDirection.allCases) { direction in
+                Text(direction.rawValue).tag(direction)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var primaryTestButton: some View {
+        if manager.isRunning {
+            HoldToStopButton {
+                manager.extinguish()
+            }
+        } else {
+            Button(action: toggleTest) {
+                Text(manager.isFinishing ? "SAVING RESULT" : (manager.isStarting ? "CANCEL START" : "START"))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(theme.action)
+                    .foregroundColor(theme.buttonText)
+                    .cornerRadius(12)
+            }
+            .buttonStyle(.plain)
+            .disabled(manager.isFinishing)
+        }
+    }
+
+    private func toggleTest() {
+        // A running test can only be stopped by completing HoldToStopButton.
+        guard !manager.isRunning else { return }
+        if manager.isStarting {
+            manager.extinguish()
+        } else if let url = normalizedURL {
+            #if canImport(UIKit)
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            #endif
+            configuredSourceURL = url.absoluteString
+            manager.ignite(url: url, durationMinutes: selectedDuration)
+            reloadURLHistory()
+        } else {
+            showInvalidURLAlert = true
+        }
+    }
+
+    private func navigationBrand(title: String) -> some View {
+        VStack(spacing: 0) {
+            Text(title)
+                .font(.system(size: 16, weight: .bold, design: .monospaced))
+            Text(title == "Net Speedtest" ? "Extended Network Speedtest" : "Net Speedtest")
+                .font(.system(size: 8))
+                .foregroundColor(theme.accent)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Extended Network Speedtest")
+    }
+
     private func relativeChartLabel(for date: Date) -> String {
-        let secondsAgo = max(0, Int(Date().timeIntervalSince(date).rounded()))
+        let now = manager.throughputDisplaySnapshot().timestamp
+        let secondsAgo = max(0, Int(now.timeIntervalSince(date).rounded()))
 
         if secondsAgo <= 2 {
             return "Now"
@@ -453,6 +519,6 @@ struct ContentView: View {
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
         ContentView()
-            .environmentObject(MetsGameTheme())
+            .environmentObject(AppTheme())
     }
 }

@@ -16,21 +16,28 @@ enum ShortcutMultipathOption: String, AppEnum {
     case none
     case handover
     case interactive
-    case aggregate
+
+    init?(rawValue: String) {
+        guard let option = FlamethrowerManager.MultipathOption(rawValue: rawValue) else { return nil }
+        switch option {
+        case .none: self = .none
+        case .handover: self = .handover
+        case .interactive: self = .interactive
+        }
+    }
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Multipath Service")
     static let caseDisplayRepresentations: [ShortcutMultipathOption: DisplayRepresentation] = [
         .none: "None",
         .handover: "Handover",
         .interactive: "Interactive",
-        .aggregate: "Aggregate",
     ]
 }
 
 struct StartNetSpeedtestIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Net Speedtest"
     static let description = IntentDescription("Starts a network stress test using Net Speedtest's saved settings. URL and duration only override those saved values when you provide them here.")
-    static let openAppWhenRun = false
+    static let openAppWhenRun = true
 
     @Parameter(title: "Source Data URL")
     var url: String?
@@ -68,6 +75,7 @@ struct StartNetSpeedtestIntent: AppIntent {
         )
 
         try ShortcutCommandStore.enqueue(command)
+        await MainActor.run { FlamethrowerManager.shared.processPendingShortcutCommandsIfNeeded() }
 
         return .result()
     }
@@ -84,6 +92,7 @@ struct StopNetSpeedtestIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         try ShortcutCommandStore.enqueue(ShortcutPendingCommand(kind: .stopTest))
+        await MainActor.run { FlamethrowerManager.shared.processPendingShortcutCommandsIfNeeded() }
 
         return .result()
     }
@@ -125,7 +134,6 @@ struct ConfigureNetSpeedtestIntent: AppIntent {
             allowsExpensive: allowsExpensive,
             useBackgroundDownloader: useBackgroundDownloader
         )
-        .strippingImplicitShortcutDefaults()
 
         guard patch.hasValues else {
             return .result()
@@ -137,6 +145,7 @@ struct ConfigureNetSpeedtestIntent: AppIntent {
         )
 
         try ShortcutCommandStore.enqueue(command)
+        await MainActor.run { FlamethrowerManager.shared.processPendingShortcutCommandsIfNeeded() }
 
         return .result()
     }

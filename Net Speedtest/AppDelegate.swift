@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
         DispatchQueue.main.async {
             FlamethrowerManager.shared.restorePersistedBackgroundRunIfNeeded()
+            FlamethrowerManager.shared.reconcileLiveActivity()
             FlamethrowerManager.shared.processPendingShortcutCommandsIfNeeded()
         }
 
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func applicationDidBecomeActive(_ application: UIApplication) {
         DispatchQueue.main.async {
             FlamethrowerManager.shared.restorePersistedBackgroundRunIfNeeded()
+            FlamethrowerManager.shared.reconcileLiveActivity()
             FlamethrowerManager.shared.processPendingShortcutCommandsIfNeeded()
         }
     }
@@ -45,11 +47,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
-        // Store completion handler so we can call it when URLSession finishes delivering events
-        FlamethrowerManager.shared.backgroundSessionCompletionHandler = completionHandler
-
-        // Ensure our background session is connected (same identifier, correct delegate)
-        FlamethrowerManager.shared.reconnectBackgroundSessionIfNeeded(identifier: identifier)
+        FlamethrowerManager.shared.reconnectBackgroundSessionIfNeeded(identifier: identifier, completionHandler: completionHandler)
     }
 
     private func registerBackgroundRefreshTask() {
@@ -57,7 +55,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             return
         }
 
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
             guard let refreshTask = task as? BGAppRefreshTask else {
                 task.setTaskCompleted(success: false)
                 return
@@ -72,7 +70,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             return
         }
 
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
             guard let processingTask = task as? BGProcessingTask else {
                 task.setTaskCompleted(success: false)
                 return

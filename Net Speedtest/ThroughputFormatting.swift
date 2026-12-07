@@ -5,7 +5,7 @@ enum ThroughputFormatting {
         let clampedValue = max(0, bitsPerSecond)
 
         if clampedValue >= 1_000_000_000 {
-            return String(format: "%.1f Gbps", clampedValue / 1_000_000_000)
+            return String(format: "%.2f Gbps", clampedValue / 1_000_000_000)
         }
 
         if clampedValue >= 1_000_000 {
@@ -19,7 +19,7 @@ enum ThroughputFormatting {
         let clampedValue = max(0, bitsPerSecond)
 
         if clampedValue >= 1_000_000_000 {
-            return String(format: "%.1fG", clampedValue / 1_000_000_000)
+            return String(format: "%.2fG", clampedValue / 1_000_000_000)
         }
 
         if clampedValue >= 1_000_000 {
@@ -30,6 +30,6 @@ enum ThroughputFormatting {
     }
 
     static func gigabytesText(bytes: Int64) -> String {
-        String(format: "%.4f GB", Double(max(0, bytes)) / 1_073_741_824)
+        String(format: "%.4f GB", Double(max(0, bytes)) / 1_000_000_000)
     }
 }
